@@ -227,3 +227,11 @@
 - **Decision & justification:** Visual switch — "сразу видно будет какой вариант выбран".
 - **Concepts explained:** The switch keeps a stable accessible name and exposes its on/off state through `aria-checked`; its visible label and thumb position indicate the selected theme.
 - **TODO:** None. Focused RTL and Playwright tests, build, formatting, and lint pass; lint reports only existing warnings in unrelated files.
+
+## 2026-12-05 — Product-card action alignment
+
+- **Did:** Changed product cards to a column layout and used available vertical space to align prices and cart actions at the bottom without truncating titles.
+- **Options considered:** Reserve a fixed title area or place card content in a column and align actions at the bottom; criteria were preserving full titles, consistent action placement within each grid row, and responsive behavior. Reading: existing structure in `src/domains/products/ProductCard.tsx` and styles in `src/App.css`.
+- **Decision & justification:** Bottom-align card actions — "чтобы всегда выводить полное название и не обрезать его".
+- **Concepts explained:** A flex column can use available vertical space to keep trailing content aligned without truncating the title.
+- **TODO:** Inspect the result at desktop and mobile widths.
