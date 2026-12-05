@@ -251,3 +251,11 @@
 - **Decision & justification:** Move to `src/domains/cart/selectors.ts` — "мы сможем разделить ответственность между файлами, но и держать функции рядом".
 - **Concepts explained:** Selectors are pure derived-data functions; keeping them in the cart domain separates derivation from store setup without spreading cart-specific logic into global utilities.
 - **TODO:** None. Focused cart tests, formatting, and production build pass; lint reports only existing warnings in unrelated files.
+
+## 2026-12-05 — Cart navigation assertion
+
+- **Did:** Corrected the products-page assertion in the navigation-persistence E2E journey to check the in-cart status after returning from the cart.
+- **Options considered:** Assert the in-cart status and both quantity controls, or assert only the in-cart status; criteria were explicitly covering the expected visible state while keeping this journey focused. Reading: `docs/README.md` → E2E scope & structure and the existing cart navigation scenario.
+- **Decision & justification:** Assert only the status — "для проверки добавления в корзину достаточно только надписи".
+- **Concepts explained:** Adding an item switches its product card from the add button to the quantity stepper; the navigation journey should expect the card's current state.
+- **TODO:** None. Focused cart tests and all 5 Playwright E2E tests pass against the production build.

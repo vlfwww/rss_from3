@@ -69,7 +69,7 @@ test('preserves the cart while navigating between products and cart', async ({ p
   await expect(page.getByText('1 items - $25.00')).toBeVisible();
 
   await page.getByRole('link', { name: 'Products' }).click();
-  await expect(page.getByRole('button', { name: 'Add to cart' })).toBeVisible();
+  await expect(page.getByText('In cart: 1', { exact: true })).toBeVisible();
   await expect(cartSummary).toContainText('1 items');
   await expect(cartSummary).toContainText('$25.00');
 
