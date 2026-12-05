@@ -115,6 +115,16 @@ main {
   font-weight: 700;
 }
 
+.product-card-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-card-controls output {
+  margin-right: auto;
+}
+
 .product-card button,
 .cart-item button {
   border: 1px solid #9aa6bb;

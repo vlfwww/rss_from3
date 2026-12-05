@@ -28,12 +28,24 @@ describe('ProductCard', () => {
     );
   });
 
-  it('adds the product to the cart', async () => {
+  it('shows cart feedback and lets the user change quantity', async () => {
     const user = userEvent.setup();
     render(<ProductCard product={product} />);
 
     await user.click(screen.getByRole('button', { name: 'Add to cart' }));
-
+    expect(screen.getByRole('status')).toHaveTextContent('In cart: 1');
     expect(useCartStore.getState().items).toEqual([{ productId: 7, quantity: 1 }]);
+
+    await user.click(screen.getByRole('button', { name: 'Increase Test product quantity' }));
+    expect(screen.getByRole('status')).toHaveTextContent('In cart: 2');
+    expect(useCartStore.getState().items).toEqual([{ productId: 7, quantity: 2 }]);
+
+    await user.click(screen.getByRole('button', { name: 'Decrease Test product quantity' }));
+    expect(screen.getByRole('status')).toHaveTextContent('In cart: 1');
+
+    await user.click(screen.getByRole('button', { name: 'Decrease Test product quantity' }));
+    expect(screen.getByRole('button', { name: 'Add to cart' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(useCartStore.getState().items).toEqual([]);
   });
 });

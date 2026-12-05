@@ -179,3 +179,11 @@
 - **Decision & justification:** Use a neutral English message — "Используем нейтральную фразу чтобы применять при разных ошибках".
 - **Concepts explained:** Technical exceptions can expose implementation details and may not identify the real cause of a failed request.
 - **TODO:** Focused tests (5 passed), `pnpm lint`, and `pnpm format` all pass.
+
+## 2026-12-05 — Product-card cart feedback
+
+- **Did:** Added an in-card cart status and accessible − / + quantity controls; reaching zero returns the card to “Add to cart”.
+- **Options considered:** An inline card status or a temporary toast; a quantity stepper or a separate “add another” control. Criteria were feedback visibility, keyboard/screen-reader accessibility, and how clearly the current quantity is shown. Reading: `docs/TASK.md` → Feature 3 and `docs/state-management.md` → Zustand; existing cart behavior is recorded above.
+- **Decision & justification:** Inline card status with a quantity stepper (− / +) — "Для пользователя важно понимать какой товар из каталога уже есть в корзине и иметь возможность добавить еще".
+- **Concepts explained:** The semantic `output` element exposes the quantity as status; a focused Zustand selector lets each card react to its own product quantity.
+- **TODO:** None. Focused RTL tests, lint, formatting, and production build pass.
