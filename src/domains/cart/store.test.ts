@@ -1,4 +1,5 @@
-import { useCartStore, selectCartItemCount, selectCartTotal } from './store';
+import { selectCartItemCount, selectCartTotal } from './selectors';
+import { useCartStore } from './store';
 
 afterEach(() => {
   useCartStore.getState().reset();

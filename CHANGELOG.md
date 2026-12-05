@@ -235,3 +235,19 @@
 - **Decision & justification:** Bottom-align card actions — "чтобы всегда выводить полное название и не обрезать его".
 - **Concepts explained:** A flex column can use available vertical space to keep trailing content aligned without truncating the title.
 - **TODO:** Inspect the result at desktop and mobile widths.
+
+## 2026-12-05 — Extracting cart item row
+
+- **Did:** Extracted `CartItemRow` into `src/pages/CartItemRow.tsx`; `CartPage` now composes the row component.
+- **Options considered:** Keep `CartItemRow` in `CartPage.tsx` or extract it to `src/pages/CartItemRow.tsx`; criteria were responsibility boundaries, readability of the page, and potential reuse. Reading: existing component boundary in `src/domains/products/ProductCard.tsx`.
+- **Decision & justification:** Extract to `CartItemRow.tsx` — "разделяем чтобы иметь возможность переиспользовать при расширении".
+- **Concepts explained:** A separate component file can keep a page focused on composing the cart view while allowing the row to evolve independently.
+- **TODO:** None. Focused cart tests, formatting, and production build pass; lint reports only existing warnings in unrelated files.
+
+## 2026-12-05 — Separating cart selectors
+
+- **Did:** Moved `selectCartItemCount` and `selectCartTotal` to `src/domains/cart/selectors.ts`; updated the page, summary, and test imports.
+- **Options considered:** Keep selectors in `store.ts`, move them to `src/domains/cart/selectors.ts`, or place them in shared utilities. Criteria were responsibility boundaries, domain ownership, discoverability, and testability. Reading: `docs/state-management.md` → Zustand selectors and state organization; existing coverage in `src/domains/cart/store.test.ts`.
+- **Decision & justification:** Move to `src/domains/cart/selectors.ts` — "мы сможем разделить ответственность между файлами, но и держать функции рядом".
+- **Concepts explained:** Selectors are pure derived-data functions; keeping them in the cart domain separates derivation from store setup without spreading cart-specific logic into global utilities.
+- **TODO:** None. Focused cart tests, formatting, and production build pass; lint reports only existing warnings in unrelated files.

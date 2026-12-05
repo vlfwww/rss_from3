@@ -1,4 +1,5 @@
-import { selectCartItemCount, selectCartTotal, useCartStore } from '../domains/cart/store';
+import { selectCartItemCount, selectCartTotal } from '../domains/cart/selectors';
+import { useCartStore } from '../domains/cart/store';
 import { useProductsStore } from '../domains/products/store';
 
 export function CartSummary() {
