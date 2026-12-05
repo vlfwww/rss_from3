@@ -1,18 +1,24 @@
-import { ProductList } from './domains/products/ProductList';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { ThemeProvider } from './contexts/theme/ThemeContext';
-import { ThemeToggle } from './contexts/theme/ThemeToggle';
+import { AppLayout } from './components/AppLayout';
+import { ProductsPage } from './pages/ProductsPage';
+import { CartPage } from './pages/CartPage';
 import './App.css';
+
+const router = createBrowserRouter([
+  {
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <ProductsPage /> },
+      { path: 'cart', element: <CartPage /> },
+    ],
+  },
+]);
 
 export function App() {
   return (
     <ThemeProvider>
-      <main>
-        <header className="app-header">
-          <h1>Mini-shop</h1>
-          <ThemeToggle />
-        </header>
-        <ProductList />
-      </main>
+      <RouterProvider router={router} />
     </ThemeProvider>
   );
 }

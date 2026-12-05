@@ -83,3 +83,27 @@
 - **Decision & justification:** State + localStorage with a light default — "Тему выбирает пользователь и она должна сохраняться после перезагрузки, при этом светлая тема нужна как понятный дефолт; системная тема откладывается". The choice was recorded through the implementation decision gate.
 - **Concepts explained:** React Context owns the low-frequency theme value and exposes it through a typed hook; an effect applies the theme attribute and persists the choice, while Zustand remains responsible for frequently-changing domain state.
 - **TODO:** Add RTL coverage for the provider and toggle, then verify focused tests and the full build.
+
+## 2026-12-05 — Navigation and app shell
+
+- **Did:** Selected the routing structure for the catalog and cart pages before implementation.
+- **Options considered:** `BrowserRouter` with a `Layout` and `Outlet`, `createBrowserRouter` with `RouterProvider`, or `HashRouter`; criteria were a shared app shell, nested pages, Vite deployment behavior, RTL/Playwright testability, and future route growth. Reading: `docs/router.md`.
+- **Decision & justification:** `createBrowserRouter` + `RouterProvider` — "Конфигурация через `createBrowserRouter` и `RouterProvider` удобна тем, что объединяет общий layout с `<Outlet/>` для `/` и `/cart` в единую схему маршрутов, упрощает тестирование навигации в RTL и Playwright и легко масштабируется при добавлении новых страниц."
+- **Concepts explained:** An object route configuration maps URLs to elements and keeps shared navigation/header/theme behavior in one layout; `<Outlet>` renders the active child route.
+- **TODO:** Add the React Router dependency, implement `/` and `/cart` with a persistent cart summary, and update component/E2E coverage.
+
+## 2026-12-05 — Navigation and app shell implementation
+
+- **Did:** Added `createBrowserRouter` routes for the products and cart pages, a shared `AppLayout`, header navigation, persistent cart summary, product add buttons, and cart quantity/remove controls.
+- **Options considered:** The implementation used the already logged `createBrowserRouter` + `RouterProvider` choice; no additional routing architecture alternative was introduced.
+- **Decision & justification:** Implemented the logged choice — the route configuration keeps the header, theme control, and cart summary persistent across `/` and `/cart`, while `<Outlet>` renders the active page.
+- **Concepts explained:** `AppLayout` owns shared shell UI, child routes are rendered through `Outlet`, and the cart summary reads focused Zustand selectors while remaining visible across navigation.
+- **TODO:** Expand Playwright journeys and unit coverage for cart quantity changes and theme persistence if needed.
+
+## 2026-12-05 — Cart summary component
+
+- **Did:** Planned the shared cart summary presentation and the component boundary for the app shell.
+- **Options considered:** Compact header summary, sticky flyout with expandable cart contents, or deferring the choice. Criteria: visibility, persistence across navigation, implementation simplicity, and testability. Reading: `docs/TASK.md` Feature 4 and the existing app shell.
+- **Decision & justification:** Header summary — "Простота и постоянная видимость суммарного количества и итоговой суммы на всех страницах".
+- **Concepts explained:** A header summary can subscribe to cart and product selectors but remain independent of route content, keeping its UI visible while `Outlet` changes pages.
+- **TODO:** Extract the summary into a focused component, add RTL coverage, and run the existing validation suite.
