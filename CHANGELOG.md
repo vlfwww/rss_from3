@@ -331,3 +331,11 @@
 - **Decision & justification:** Use a deploy job in the existing CI — "гарантия деплоя только после зелёных проверок того же запуска" and one simpler pipeline.
 - **Concepts explained:** `needs` gates deployment on the named jobs from the same workflow run; the job-level branch condition acts as the deployment allowlist.
 - **TODO:** Add the branch-matching GitHub Environment and its `NETLIFY_AUTH_TOKEN` / `NETLIFY_SITE_ID` secrets, then push to trigger and verify a production deploy.
+
+## 2026-12-05 — Allowing Netlify CLI build scripts
+
+- **Did:** Scoped pnpm build-script approvals for `esbuild` and `unix-dgram` to the `pnpm dlx` deployment command.
+- **Options considered:** Approve these packages per `dlx` invocation or add persistent project-wide permissions; criteria were how broadly and how long the permissions should apply. Reading: pnpm [`dlx`](https://pnpm.io/cli/dlx) and [`approve-builds`](https://pnpm.io/cli/approve-builds).
+- **Decision & justification:** Per-command approval — "netlify-cli и его транзитивные зависимости (unix-dgram, esbuild из CLI) нужны исключительно в момент разового запуска pnpm dlx на шаге деплоя и не являются постоянными зависимостями самого проекта; закреплять их в pnpm-workspace.yaml на уровне всего репозитория избыточно и расширяет права на выполнение postinstall-скриптов для всех установок проекта".
+- **Concepts explained:** `pnpm dlx` installs packages in a temporary environment; `--allow-build` grants build-script permission for that invocation.
+- **TODO:** Confirm the deploy job succeeds in GitHub Actions.
