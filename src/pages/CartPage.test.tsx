@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useCartStore } from '../domains/cart/store';
-import { useProductsStore } from '../domains/products/store';
+import { useCartStore } from '../stores/cart/store';
+import { useProductsStore } from '../stores/products/store';
 import { CartPage } from './CartPage';
 
 describe('CartPage', () => {

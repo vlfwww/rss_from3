@@ -1,6 +1,6 @@
-import type { CartItem } from '../domains/cart/types';
-import type { Product } from '../domains/products/types';
-import { useNotification } from '../contexts/notifications/NotificationContext';
+import type { CartItem } from '../../stores/cart/types';
+import type { Product } from '../../stores/products/types';
+import { useNotification } from '../../contexts/notifications/NotificationContext';
 
 interface CartItemRowProps {
   item: CartItem;

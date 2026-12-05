@@ -1,8 +1,8 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
-import { useProductsStore } from './domains/products/store';
-import { useCartStore } from './domains/cart/store';
+import { useProductsStore } from './stores/products/store';
+import { useCartStore } from './stores/cart/store';
 
 function stubSuccessfulProductsFetch() {
   vi.stubGlobal(

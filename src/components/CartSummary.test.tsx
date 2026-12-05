@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { useCartStore } from '../domains/cart/store';
-import { useProductsStore } from '../domains/products/store';
+import { useCartStore } from '../stores/cart/store';
+import { useProductsStore } from '../stores/products/store';
 import { CartSummary } from './CartSummary';
 
 describe('CartSummary', () => {

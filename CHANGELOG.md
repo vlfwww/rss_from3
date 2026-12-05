@@ -259,3 +259,35 @@
 - **Decision & justification:** Assert only the status — "для проверки добавления в корзину достаточно только надписи".
 - **Concepts explained:** Adding an item switches its product card from the add button to the quantity stepper; the navigation journey should expect the card's current state.
 - **TODO:** None. Focused cart tests and all 5 Playwright E2E tests pass against the production build.
+
+## 2026-12-05 — Lint warning refactor
+
+- **Did:** Extracted product-card image/cart-action components and notification output, and grouped the product-card tests by behavior.
+- **Options considered:** Extract focused UI components/render helpers, or move behavior into hooks/helpers while keeping JSX more cohesive; split the long test suite into smaller groups and share cleanup. Criteria were readability, clear responsibilities, and unchanged behavior. Reading: `docs/README.md` → testing references and `docs/state-management.md` → Zustand selectors and state organization.
+- **Decision & justification:** Extract UI components and group tests — "улучшим читаемость сохранив ожидаемое поведение".
+- **Concepts explained:** Smaller component boundaries help keep each function focused; test grouping keeps related behavior understandable without changing coverage.
+- **TODO:** None. `pnpm lint`, `pnpm format`, `pnpm build`, and the focused ProductCard tests pass.
+
+## 2026-12-05 — Separate product-card components
+
+- **Did:** Moved `ProductCardImage` and `ProductCardActions` into separate files in the products domain.
+- **Options considered:** Keep both components in `ProductCard.tsx` or place each in its own file; criteria were the previously selected modular structure, separation of responsibilities, and discoverability. Reading: existing `src/pages/CartItemRow.tsx` extraction and the modular project structure decision above.
+- **Decision & justification:** Separate files — "ведь мы договаривались так".
+- **Concepts explained:** Feature-domain folders can keep closely related components together while each component has its own file and responsibility.
+- **TODO:** None. `pnpm lint`, `pnpm format`, `pnpm build`, and the focused ProductCard tests pass.
+
+## 2026-12-05 — Separate notification output
+
+- **Did:** Moved `NotificationOutput` into `src/contexts/notifications/NotificationOutput.tsx`; `NotificationContext.tsx` now imports and composes it.
+- **Options considered:** Keep `NotificationOutput` in `NotificationContext.tsx` or extract it to a sibling file; criteria were separation of responsibilities and consistency with the separate product-card components.
+- **Decision & justification:** Separate file — "выносите компоненты в отдельные файлы согласно уже выбранной структуре".
+- **Concepts explained:** A provider can own notification state and timing while a focused presentation component owns the notification markup and leaving-state class.
+- **TODO:** None. `pnpm lint`, `pnpm format`, `pnpm build`, and the focused ProductCard tests pass.
+
+## 2026-12-05 — Centralized source structure
+
+- **Did:** Reorganize the source tree so pages contain only route-level components, shared page components are grouped under `src/components`, Context providers stay under `src/contexts`, and stores live centrally under `src/stores`.
+- **Options considered:** Central `src/stores` with `cart/` and `products/` subfolders, with store/type/selector siblings; one file per store under `src/stores`; or keep stores in feature/domain folders. Criteria were separation of responsibilities, discoverability, co-location of related store modules, and keeping UI components out of store folders.
+- **Decision & justification:** Subfolders `cart/` and `products/` — "разделение сохранит типы и селекторы рядом с соответствующим store".
+- **Concepts explained:** Page modules should compose page-specific UI, reusable or section components belong in `src/components`, Context modules belong in `src/contexts`, and Zustand stores plus their domain types/selectors belong in `src/stores`.
+- **TODO:** Update all imports, run unit tests, lint, format, build, and E2E validation after the file moves.

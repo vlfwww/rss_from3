@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useCartStore } from '../cart/store';
+import { useCartStore } from '../../stores/cart/store';
 import { ProductCard } from './ProductCard';
 
 const product = {
@@ -10,13 +10,13 @@ const product = {
   image: 'test-product.png',
 };
 
-describe('ProductCard', () => {
-  afterEach(() => {
-    cleanup();
-    useCartStore.getState().reset();
-    useCartStore.persist.clearStorage();
-  });
+afterEach(() => {
+  cleanup();
+  useCartStore.getState().reset();
+  useCartStore.persist.clearStorage();
+});
 
+describe('product information', () => {
   it('renders product information', () => {
     render(<ProductCard product={product} />);
 
@@ -27,7 +27,9 @@ describe('ProductCard', () => {
       'test-product.png',
     );
   });
+});
 
+describe('image loading', () => {
   it('shows an image loading skeleton until the photo loads', () => {
     render(<ProductCard product={product} />);
 
@@ -49,7 +51,9 @@ describe('ProductCard', () => {
       'false',
     );
   });
+});
 
+describe('cart interactions', () => {
   it('shows cart feedback and lets the user change quantity', async () => {
     const user = userEvent.setup();
     render(<ProductCard product={product} />);

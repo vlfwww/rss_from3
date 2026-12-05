@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { ThemeToggle } from '../contexts/theme/ThemeToggle';
-import { useProductsStore } from '../domains/products/store';
+import { useProductsStore } from '../stores/products/store';
 import { CartSummary } from './CartSummary';
 
 export function AppLayout() {

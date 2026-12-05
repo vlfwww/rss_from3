@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { NotificationOutput } from './NotificationOutput';
 
 interface NotificationContextValue {
   notify: (message: string) => void;
@@ -56,14 +57,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
   return (
     <NotificationContext.Provider value={{ notify }}>
       {children}
-      {message === null ? null : (
-        <output
-          className={`cart-notification${isLeaving ? ' cart-notification--leaving' : ''}`}
-          aria-live="polite"
-        >
-          {message}
-        </output>
-      )}
+      {message === null ? null : <NotificationOutput message={message} isLeaving={isLeaving} />}
     </NotificationContext.Provider>
   );
 }

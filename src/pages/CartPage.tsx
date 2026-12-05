@@ -1,7 +1,7 @@
-import { selectCartItemCount, selectCartTotal } from '../domains/cart/selectors';
-import { useCartStore } from '../domains/cart/store';
-import { useProductsStore } from '../domains/products/store';
-import { CartItemRow } from './CartItemRow';
+import { selectCartItemCount, selectCartTotal } from '../stores/cart/selectors';
+import { useCartStore } from '../stores/cart/store';
+import { useProductsStore } from '../stores/products/store';
+import { CartItemRow } from '../components/cart/CartItemRow';
 
 export function CartPage() {
   const cartItems = useCartStore((state) => state.items);
