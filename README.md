@@ -56,6 +56,13 @@ pnpm build       # type-check + production build
 
 > First E2E run: `pnpm exec playwright install chromium` downloads the browser once.
 
+## Netlify deployment
+
+The CI workflow deploys `state-management-solution` to its Netlify production site after both CI jobs pass.
+Create a GitHub Environment with the exact branch name and add `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`
+as environment secrets. The workflow's branch condition is an allowlist: when adding another project branch,
+add it there and create a matching Environment with that project's Netlify credentials.
+
 ## What's already set up
 
 - **Vite + React 19 + TypeScript** (`strict`, no `any`, no `ts-ignore`).

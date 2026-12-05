@@ -299,3 +299,35 @@
 - **Decision & justification:** Separate test — "чтобы не портить уже существующий тест".
 - **Concepts explained:** Route navigation keeps the running app instance; `page.reload()` verifies that persisted state is restored after a full page load.
 - **TODO:** None. Focused cart E2E tests (4 passed), `pnpm lint`, and `pnpm format` pass.
+
+## 2026-12-05 — Choosing branch-specific Netlify deployment
+
+- **Did:** Chose a branch-to-site deployment model, starting with `state-management-solution` for the current shop.
+- **Options considered:** One selected branch deploying to one Netlify site, or multiple project branches mapped to separate Netlify sites; criteria were project isolation, the number of site IDs/secrets, and how new projects would be added. Reading: `docs/TASK.md` notes the task branch; deployment is outside its requirements.
+- **Decision & justification:** Map project branches to separate sites, starting with `state-management-solution` — "чтобы можно было смотреть превью разных проектов".
+- **Concepts explained:** A workflow can restrict deployment to selected branches; a branch-to-site mapping keeps each project's Netlify destination separate.
+- **TODO:** Workflow uses a branch-named GitHub Environment; configure its GitHub/Netlify credentials.
+
+## 2026-12-05 — Isolating branch deployment configuration
+
+- **Did:** Chose GitHub Environments to hold each branch's Netlify deployment settings.
+- **Options considered:** A GitHub Environment per branch, an explicit branch-to-site mapping in one workflow, or one workflow per branch; criteria were configuration duplication, ease of adding branches, and secret isolation. Reading: GitHub Actions Environments and Netlify CLI deploy documentation.
+- **Decision & justification:** Use a GitHub Environment per branch — "отсутствие дублирования конфигурации и простота подключения новых веток" with "изоляция секретов".
+- **Concepts explained:** Environment-scoped secrets are available to jobs that target that GitHub Environment.
+- **TODO:** Production-on-push behavior is implemented; add and verify the branch's GitHub Environment secrets.
+
+## 2026-12-05 — Setting deployment context and trigger
+
+- **Did:** Chose production deployment after pushes to explicitly listed project branches.
+- **Options considered:** Netlify draft previews or production deploys; automatic push triggers or manual `workflow_dispatch`; criteria were whether the URL is the project's permanent public version, update convenience, and avoiding unintended deployments. Reading: Netlify deploy contexts.
+- **Decision & justification:** Use `--prod` on push to allowlisted branches with a matching GitHub Environment — "обновляет актуальную версию проекта по её постоянному основному URL"; the allowlist avoids deployments from unrelated branches.
+- **Concepts explained:** `--prod` updates the production deploy for the targeted Netlify site; the branch allowlist limits which pushes can start deployment.
+- **TODO:** The workflow is in place; set `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` in the branch's GitHub Environment and verify the first deployment.
+
+## 2026-12-05 — Integrating deployment with CI
+
+- **Did:** Added a Netlify production deployment job to the existing CI workflow for `state-management-solution`, gated on successful `check` and `e2e` jobs; documented branch onboarding and required Environment secrets in `README.md`.
+- **Options considered:** Add a deploy job to the existing CI with `needs: [check, e2e]`, or use a separate workflow that waits for CI; criteria were cross-workflow artifact/status complexity, pipeline maintainability, and deployment only after successful checks. Reading: GitHub Actions job dependencies and `workflow_run`.
+- **Decision & justification:** Use a deploy job in the existing CI — "гарантия деплоя только после зелёных проверок того же запуска" and one simpler pipeline.
+- **Concepts explained:** `needs` gates deployment on the named jobs from the same workflow run; the job-level branch condition acts as the deployment allowlist.
+- **TODO:** Add the branch-matching GitHub Environment and its `NETLIFY_AUTH_TOKEN` / `NETLIFY_SITE_ID` secrets, then push to trigger and verify a production deploy.
