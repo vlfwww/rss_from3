@@ -78,3 +78,16 @@ test('preserves the cart while navigating between products and cart', async ({ p
   await expect(page.getByLabel('Quantity', { exact: true })).toHaveText('1');
   await expect(page.getByText('1 items - $25.00')).toBeVisible();
 });
+
+test('restores the cart after reloading the page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await page.getByRole('link', { name: 'Cart' }).click();
+
+  await expect(page.getByLabel('Quantity', { exact: true })).toHaveText('1');
+  await page.reload();
+
+  await expect(page.getByRole('heading', { name: 'Classic Tee' })).toBeVisible();
+  await expect(page.getByLabel('Quantity', { exact: true })).toHaveText('1');
+  await expect(page.getByText('1 items - $25.00')).toBeVisible();
+});

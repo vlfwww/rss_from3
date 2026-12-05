@@ -291,3 +291,11 @@
 - **Decision & justification:** Subfolders `cart/` and `products/` — "разделение сохранит типы и селекторы рядом с соответствующим store".
 - **Concepts explained:** Page modules should compose page-specific UI, reusable or section components belong in `src/components`, Context modules belong in `src/contexts`, and Zustand stores plus their domain types/selectors belong in `src/stores`.
 - **TODO:** Update all imports, run unit tests, lint, format, build, and E2E validation after the file moves.
+
+## 2026-12-05 — Cart reload E2E scenario
+
+- **Did:** Added a separate Playwright test that adds a product, opens the cart, reloads the page, and verifies the product, quantity, and total are restored.
+- **Options considered:** Add a separate reload test or extend the existing navigation-persistence test; criteria were failure isolation, clarity of failure causes, and repeated setup. Reading: `docs/README.md` → E2E scope & structure and `docs/TASK.md` → Features 7 and 9.
+- **Decision & justification:** Separate test — "чтобы не портить уже существующий тест".
+- **Concepts explained:** Route navigation keeps the running app instance; `page.reload()` verifies that persisted state is restored after a full page load.
+- **TODO:** None. Focused cart E2E tests (4 passed), `pnpm lint`, and `pnpm format` pass.
