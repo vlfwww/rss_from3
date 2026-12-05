@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ThemeProvider } from './ThemeContext';
+import { ThemeProvider, useTheme } from './ThemeContext';
 import { ThemeToggle } from './ThemeToggle';
 
 describe('Theme Context', () => {
@@ -44,5 +44,11 @@ describe('Theme Context', () => {
     );
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+  });
+
+  it('throws when useTheme is used outside ThemeProvider', () => {
+    expect(() => renderHook(() => useTheme())).toThrow(
+      'useTheme must be used within ThemeProvider',
+    );
   });
 });

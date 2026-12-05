@@ -107,3 +107,67 @@
 - **Decision & justification:** Header summary — "Простота и постоянная видимость суммарного количества и итоговой суммы на всех страницах".
 - **Concepts explained:** A header summary can subscribe to cart and product selectors but remain independent of route content, keeping its UI visible while `Outlet` changes pages.
 - **TODO:** Extract the summary into a focused component, add RTL coverage, and run the existing validation suite.
+
+## 2026-12-05 — Playwright journey scope and organization
+
+- **Did:** Selected the E2E journey grouping, spec-file organization, and product-data strategy.
+- **Options considered:** Four independent tests, two grouped cart/theme journeys, or one combined journey; one spec file or separate cart/theme files; intercepted product API or the live FakeStore API. Criteria were independent failures, discoverability, stable runs, and user-visible behavior. Reading: `docs/README.md` → E2E scope & structure, `docs/TASK.md` → Feature 9, and Playwright documentation on tests and network mocking.
+- **Decision & justification:** Four independent tests in `e2e/cart.spec.ts` and `e2e/theme.spec.ts`, with fixed products returned through `page.route` — "Четыре независимых теста, разнесённые по доменным файлам `e2e/cart.spec.ts` и `e2e/theme.spec.ts`, упрощают поиск проверок и исключают каскадные падения при сбое одного сценария. Перехват запросов к API через `page.route` с фиксированными товарами обеспечивает стабильный запуск без зависимости от сети, сохраняя проверку реального пользовательского поведения в браузере".
+- **Concepts explained:** Network interception can make browser tests independent of external service availability while still exercising the rendered UI and user interactions.
+- **TODO:** All selected journeys are implemented below; the full E2E, lint, and format checks pass.
+
+## 2026-12-05 — Playwright add-to-cart journey
+
+- **Did:** Added an isolated cart journey using a fixed API response; it verifies the header summary and cart item after navigation. `pnpm e2e -- e2e/cart.spec.ts` passes against the built app.
+- **Options considered:** Followed the logged choice of independent domain-based tests and mocked products; the scenario follows the student's Given/When/Then plan.
+- **Decision & justification:** Implemented the planned flow — begin with an empty cart, add `Classic Tee`, verify count and total, then confirm the item and quantity on `/cart`.
+- **Concepts explained:** Playwright strict locators fail when a query matches multiple elements; `{ exact: true }` narrows the quantity label to the intended element.
+- **TODO:** Quantity and navigation journeys are recorded below; the complete E2E suite passes.
+
+## 2026-12-05 — Playwright cart quantity journey
+
+- **Did:** Added an independent quantity journey covering increment, decrement, and removal at zero; both cart tests pass against the built app.
+- **Options considered:** Followed the selected isolated-test and mocked-product strategy; the student planned the user actions and expected quantity/total values.
+- **Decision & justification:** Implemented the student's specified sequence `1 → 2 → 1 → empty` and the visible quantity/total assertions from their Given/When/Then plan.
+- **Concepts explained:** Assertions cover both the item quantity and the derived count/total shown in the cart summary and page.
+- **TODO:** Navigation and theme journeys are recorded below; the complete E2E suite passes.
+
+## 2026-12-05 — Playwright navigation-persistence journey
+
+- **Did:** Added an independent route-navigation journey that verifies the cart summary and item remain unchanged across `/` → `/cart` → `/` → `/cart`; all three cart journeys pass against the built app.
+- **Options considered:** Followed the selected independent domain-based tests and mocked-product strategy; used the route sequence and expected values from the student's plan.
+- **Decision & justification:** Implemented the specified navigation sequence and checks for `Classic Tee`, quantity `1`, and `$25.00`.
+- **Concepts explained:** The journey verifies shared store state remains visible through route changes without coupling the assertion to Zustand internals.
+- **TODO:** The theme journey and final validation are recorded below.
+
+## 2026-12-05 — Unit testing strategy
+
+- **Did:** Selected the unit-test coverage approach for stores, Context, and components.
+- **Options considered:** isolated store/context/component tests, integration-heavy RTL tests through the app and router, or a mixed strategy; criteria were the 80% statement coverage bar, user-visible behavior, isolation of fetch/localStorage/router dependencies, and maintainability. Reading: `docs/README.md` → Unit testing strategy and the Vitest/RTL documentation.
+- **Decision & justification:** Смешанная стратегия — "потому что изолированные тесты стора, селекторов и темы дают быстрое и надёжное покрытие ветвлений, а интеграционные RTL-тесты через роутер проверяют реальные пользовательские сценарии без привязки к деталям реализации".
+- **Concepts explained:** Store and Context tests validate state transitions and propagation with focused setup; RTL component tests verify interactions and rendered output; app-level tests combine routing, Zustand, fetch, and theme behavior.
+- **TODO:** Add focused component tests for product cards/list, cart summary/page, and theme toggle/useTheme guard, then run unit tests and coverage.
+
+## 2026-12-05 — Unit test coverage
+
+- **Did:** Added RTL component tests for ProductCard, CartSummary, and CartPage, plus a useTheme guard test.
+- **Options considered:** The implementation followed the already logged mixed testing strategy; no additional testing architecture alternative was introduced.
+- **Decision & justification:** Implemented the logged mixed strategy — store and selector tests remain isolated, while component tests verify rendering and interactions and app tests retain route-level integration coverage.
+- **Concepts explained:** Focused setup resets Zustand state and localStorage between tests, so persistence and cross-test state leaks do not affect assertions; RTL queries verify accessible headings, labels, buttons, and rendered values.
+- **TODO:** Keep coverage and tests green when future components or store branches are added.
+
+## 2026-12-05 — Playwright theme assertions
+
+- **Did:** Selected the observable behavior and sequence for the theme journey.
+- **Options considered:** Assert the toggle label only, or assert the label plus computed page/card colors; criteria were visible behavior and resilience to style changes. Reading: `docs/README.md` → E2E scope & structure and the Playwright assertions documentation.
+- **Decision & justification:** Check the button label and that computed page/card styles change, reload to verify the theme persists, then toggle back — "Проверка подписи кнопки вместе с изменением вычисленных цветов фона страницы и карточки подтверждает реальный визуальный эффект для пользователя, оставаясь устойчивой к редизайну за счёт сравнения самого факта смены стилей без жёсткой привязки к оттенкам."
+- **Concepts explained:** Computed-style assertions can verify a visual state transition without hard-coding color values.
+- **TODO:** Implemented and validated in the following entry.
+
+## 2026-12-05 — Playwright theme journey
+
+- **Did:** Added an isolated theme test that verifies the toggle label, changed computed page/card backgrounds, persistence after reload, and return to the original styles.
+- **Options considered:** Followed the selected separate theme spec and mocked-product strategy, with label plus computed-style assertions.
+- **Decision & justification:** Implemented the selected assertion plan without hard-coding color values.
+- **Concepts explained:** Comparing before/after computed styles tests visible theme effects without coupling the test to specific shades; comparing styles after reload checks persistence.
+- **TODO:** Full validation completed: `pnpm e2e` (5 passed), `pnpm lint`, and `pnpm format`.
