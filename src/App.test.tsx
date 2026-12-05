@@ -7,6 +7,8 @@ describe('App', () => {
     cleanup();
     useProductsStore.getState().reset();
     vi.unstubAllGlobals();
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
   });
 
   it('renders the product list after a successful load', async () => {

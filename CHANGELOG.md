@@ -75,3 +75,11 @@
 - **Decision & justification:** Use Zustand `persist`; adding an existing product increments quantity, setting quantity to zero removes it, and negative quantities are ignored — "Сохранение (`persist` middleware): меньше шаблонного кода и готовая синхронизация/гидратация `localStorage` без ручных обработчиков. Количество (добавление увеличивает; 0 удаляет; отрицательное запрещено): интуитивная работа кнопок «Добавить» и «−» в UI и защита состояния от некорректных значений."
 - **Concepts explained:** Persist middleware hydrates the store from browser storage; cart totals are derived from normalized cart entries and catalog data. The student explained that a missing product price makes the total unavailable (`null`) rather than safely returning a number.
 - **TODO:** Connect cart actions and summary selectors to the UI in a later implementation slice.
+
+## 2026-12-05 — Theme Context implementation
+
+- **Did:** Implemented the light/dark Theme Context, top control, persisted theme selection, and whole-app theme styles.
+- **Options considered:** A provider with `localStorage` and a light fallback, a provider backed only by browser storage, or an in-memory provider. Criteria were reload persistence, predictable initial state, testability, and keeping the theme outside Zustand. Reading: `docs/context-api.md` and `docs/TASK.md` Feature 5.
+- **Decision & justification:** State + localStorage with a light default — "Тему выбирает пользователь и она должна сохраняться после перезагрузки, при этом светлая тема нужна как понятный дефолт; системная тема откладывается". The choice was recorded through the implementation decision gate.
+- **Concepts explained:** React Context owns the low-frequency theme value and exposes it through a typed hook; an effect applies the theme attribute and persists the choice, while Zustand remains responsible for frequently-changing domain state.
+- **TODO:** Add RTL coverage for the provider and toggle, then verify focused tests and the full build.
