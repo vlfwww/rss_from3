@@ -1,11 +1,13 @@
 import type { Product } from './types';
 import { useCartStore } from '../cart/store';
+import { useNotification } from '../../contexts/notifications/NotificationContext';
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const { notify } = useNotification();
   const addItem = useCartStore((state) => state.addItem);
   const setQuantity = useCartStore((state) => state.setQuantity);
   const quantity = useCartStore(
@@ -18,7 +20,13 @@ export function ProductCard({ product }: ProductCardProps) {
       <h2>{product.title}</h2>
       <p>${product.price.toFixed(2)}</p>
       {quantity === 0 ? (
-        <button type="button" onClick={() => addItem(product.id)}>
+        <button
+          type="button"
+          onClick={() => {
+            addItem(product.id);
+            notify(`Added ${product.title} to cart`);
+          }}
+        >
           Add to cart
         </button>
       ) : (
@@ -27,7 +35,12 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             aria-label={`Decrease ${product.title} quantity`}
-            onClick={() => setQuantity(product.id, quantity - 1)}
+            onClick={() => {
+              setQuantity(product.id, quantity - 1);
+              if (quantity === 1) {
+                notify(`Removed ${product.title} from cart`);
+              }
+            }}
           >
             -
           </button>

@@ -69,3 +69,30 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Test product' })).toBeInTheDocument();
   });
 });
+
+describe('Cart notifications', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    resetAppState();
+  });
+
+  it('shows notifications only for adding and removing a cart item', async () => {
+    stubSuccessfulProductsFetch();
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/');
+
+    render(<App />);
+    if (await screen.queryByRole('heading', { name: 'Cart' })) {
+      await user.click(screen.getByRole('link', { name: 'Products' }));
+    }
+
+    await user.click(await screen.findByRole('button', { name: 'Add to cart' }));
+    expect(await screen.findByText('Added Test product to cart')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Increase Test product quantity' }));
+    await user.click(screen.getByRole('link', { name: 'Cart' }));
+    await user.click(await screen.findByRole('button', { name: 'Remove' }));
+    expect(await screen.findByText('Removed Test product from cart')).toBeInTheDocument();
+  });
+});

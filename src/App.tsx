@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { ThemeProvider } from './contexts/theme/ThemeContext';
+import { NotificationProvider } from './contexts/notifications/NotificationContext';
 import { AppLayout } from './components/AppLayout';
 import { ProductsPage } from './pages/ProductsPage';
 import { CartPage } from './pages/CartPage';
@@ -17,8 +18,10 @@ const router = createBrowserRouter([
 
 export function App() {
   return (
-    <ThemeProvider>
-      <RouterProvider router={router} />
-    </ThemeProvider>
+    <NotificationProvider>
+      <ThemeProvider>
+        <RouterProvider router={router} />
+      </ThemeProvider>
+    </NotificationProvider>
   );
 }

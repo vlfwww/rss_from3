@@ -187,3 +187,19 @@
 - **Decision & justification:** Inline card status with a quantity stepper (− / +) — "Для пользователя важно понимать какой товар из каталога уже есть в корзине и иметь возможность добавить еще".
 - **Concepts explained:** The semantic `output` element exposes the quantity as status; a focused Zustand selector lets each card react to its own product quantity.
 - **TODO:** None. Focused RTL tests, lint, formatting, and production build pass.
+
+## 2026-12-05 - Cart action notifications
+
+- **Did:** Recorded the notification approach for adding and removing cart items.
+- **Options considered:** A temporary toast in the corner; a persistent status line; a native alert. Criteria included keeping feedback noticeable without cluttering quantity changes.
+- **Decision & justification:** Temporary toasts for add, remove, and quantity reaching zero. In the student's own words: "Используем чтобы уведомлять пользователя о больших действиях, но не мешать при изменении количества."
+- **Concepts explained:** Toast feedback is ephemeral UI state, so it can live in a dedicated provider rather than the persisted cart store.
+- **TODO:** Implement the notification provider and wire it to only the relevant cart actions.
+
+## 2026-12-05 - Smoother cart notifications
+
+- **Did:** Changed cart toast transitions to fade and move smoothly when appearing and disappearing.
+- **Options considered:** CSS opacity/transform transition; CSS keyframes; staged enter/exit animation. Criteria included keeping the effect visible without complicating the provider.
+- **Decision & justification:** CSS opacity/transform transition with a 250 ms duration. In the student's own words: "пользователь должен иметь возможность щаметить анимацию и обратить внимание на уведомление".
+- **Concepts explained:** A two-state toast lifecycle needs a leaving state before unmounting so the exit transition has time to render.
+- **TODO:** Verify that repeated notifications restart the transition correctly.

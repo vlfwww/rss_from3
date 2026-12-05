@@ -2,6 +2,7 @@ import { useCartStore, selectCartItemCount, selectCartTotal } from '../domains/c
 import { useProductsStore } from '../domains/products/store';
 import type { CartItem } from '../domains/cart/types';
 import type { Product } from '../domains/products/types';
+import { useNotification } from '../contexts/notifications/NotificationContext';
 
 interface CartItemRowProps {
   item: CartItem;
@@ -11,6 +12,8 @@ interface CartItemRowProps {
 }
 
 function CartItemRow({ item, product, setQuantity, removeItem }: CartItemRowProps) {
+  const { notify } = useNotification();
+
   return (
     <li className="cart-item">
       <img src={product.image} alt="" />
@@ -22,7 +25,12 @@ function CartItemRow({ item, product, setQuantity, removeItem }: CartItemRowProp
         <button
           type="button"
           aria-label={`Decrease ${product.title} quantity`}
-          onClick={() => setQuantity(item.productId, item.quantity - 1)}
+          onClick={() => {
+            setQuantity(item.productId, item.quantity - 1);
+            if (item.quantity === 1) {
+              notify(`Removed ${product.title} from cart`);
+            }
+          }}
         >
           -
         </button>
@@ -34,7 +42,13 @@ function CartItemRow({ item, product, setQuantity, removeItem }: CartItemRowProp
         >
           +
         </button>
-        <button type="button" onClick={() => removeItem(item.productId)}>
+        <button
+          type="button"
+          onClick={() => {
+            removeItem(item.productId);
+            notify(`Removed ${product.title} from cart`);
+          }}
+        >
           Remove
         </button>
       </div>
