@@ -3,6 +3,18 @@ import userEvent from '@testing-library/user-event';
 import { ThemeProvider, useTheme } from './ThemeContext';
 import { ThemeToggle } from './ThemeToggle';
 
+function getThemeSwitch() {
+  return screen.getByRole('switch', { name: 'Dark theme' });
+}
+
+function renderThemeToggle() {
+  render(
+    <ThemeProvider>
+      <ThemeToggle />
+    </ThemeProvider>,
+  );
+}
+
 describe('Theme Context', () => {
   afterEach(() => {
     cleanup();
@@ -12,36 +24,27 @@ describe('Theme Context', () => {
 
   it('starts with the saved theme and applies it to the document', () => {
     localStorage.setItem('mini-shop-theme', 'dark');
-    render(
-      <ThemeProvider>
-        <ThemeToggle />
-      </ThemeProvider>,
-    );
+    renderThemeToggle();
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-    expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
+    expect(getThemeSwitch()).toHaveAttribute('aria-checked', 'true');
+    expect(getThemeSwitch()).toHaveTextContent('Dark');
   });
 
   it('toggles the theme and persists the choice', async () => {
     const user = userEvent.setup();
-    render(
-      <ThemeProvider>
-        <ThemeToggle />
-      </ThemeProvider>,
-    );
+    renderThemeToggle();
 
-    await user.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
+    await user.click(getThemeSwitch());
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     expect(localStorage.getItem('mini-shop-theme')).toBe('dark');
+    expect(getThemeSwitch()).toHaveAttribute('aria-checked', 'true');
+    expect(getThemeSwitch()).toHaveTextContent('Dark');
   });
 
   it('defaults to light when no saved theme exists', () => {
-    render(
-      <ThemeProvider>
-        <ThemeToggle />
-      </ThemeProvider>,
-    );
+    renderThemeToggle();
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   });

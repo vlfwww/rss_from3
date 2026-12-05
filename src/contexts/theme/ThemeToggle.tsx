@@ -6,11 +6,16 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
+      role="switch"
       className="theme-toggle"
       onClick={toggleTheme}
-      aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+      aria-label="Dark theme"
+      aria-checked={theme === 'dark'}
     >
-      {theme === 'light' ? 'Dark theme' : 'Light theme'}
+      <span className="theme-toggle__label">{theme === 'dark' ? 'Dark' : 'Light'}</span>
+      <span className="theme-toggle__track" aria-hidden="true">
+        <span className="theme-toggle__thumb" />
+      </span>
     </button>
   );
 }

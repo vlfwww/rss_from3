@@ -219,3 +219,11 @@
 - **Decision & justification:** Clean/minimalist — "Нужен аккуратный и не перегруженный магазин".
 - **Concepts explained:** CSS variables provide consistent light/dark surfaces and accents; transitions, hover/focus states, restrained shadows, and responsive breakpoints improve polish without changing app behavior.
 - **TODO:** Inspect the result in light/dark modes and at desktop/mobile widths, then adjust only any visual regressions found.
+
+## 2026-12-05 — Theme switcher design
+
+- **Did:** Replaced the text button with a visual switch that shows the selected theme and exposes its state to assistive technology.
+- **Options considered:** A switch control with a track and thumb, or a segmented control with separate Light/Dark options; criteria were quick recognition of the selected state, clarity without extra explanation, and keyboard accessibility. Reading: `docs/context-api.md` → Understanding Context API and `docs/TASK.md` → Feature 5.
+- **Decision & justification:** Visual switch — "сразу видно будет какой вариант выбран".
+- **Concepts explained:** The switch keeps a stable accessible name and exposes its on/off state through `aria-checked`; its visible label and thumb position indicate the selected theme.
+- **TODO:** None. Focused RTL and Playwright tests, build, formatting, and lint pass; lint reports only existing warnings in unrelated files.
