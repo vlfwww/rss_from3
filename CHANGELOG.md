@@ -1,1 +1,53 @@
 # Decision log — Mini-shop (Task 3)
+
+## 2026-12-05 — State library
+
+- **Did:** Selected the state-management library for the Mini-shop.
+- **Options considered:** Redux Toolkit and Zustand; criteria were setup complexity, selective subscriptions, immutable updates, DevTools/persistence support, testing/reset strategy, and pairing with the later query task. Reading: `docs/state-management.md`.
+- **Decision & justification:** Zustand — "потому что его простота и встроенный persist для localStorage позволяют быстрее реализовать селекторы и частичные обновления без лишнего шаблонного кода, а при необходимости можно подключить DevTools и масштабировать логику под следующие задачи".
+- **Concepts explained:** Zustand selectors support focused subscriptions; persistence can be layered around store state, while React Context is better suited to lower-frequency cross-cutting UI state such as theme.
+- **TODO:** Decide whether to split products and cart into separate Zustand stores/slices and how to persist only cart state.
+
+## 2026-12-05 — Store shape
+
+- **Did:** Selected the Zustand state organization for products and cart.
+- **Options considered:** one Zustand store with domain slices, separate Zustand stores/hooks, or deferring the structure; criteria were responsibility separation, update isolation, test isolation/reset, persistence scope, and implementation complexity. Reading: `docs/state-management.md`.
+- **Decision & justification:** Separate stores — "потому что они чётко разделяют ответственность доменов, естественно изолируют обновления компонентов, упрощают независимое тестирование и сброс состояния в тестах, а также позволяют подключить persist для localStorage только к корзине без лишней конфигурации".
+- **Concepts explained:** Separate stores create independent subscription scopes and make cart persistence easier to constrain to cart state, while a shared app provider is unnecessary for Zustand.
+- **TODO:** Decide the Context-vs-store boundary, then the router/cart-navigation structure and E2E scope.
+
+## 2026-12-05 — Context vs store
+
+- **Did:** Set the state ownership boundary between React Context and Zustand.
+- **Options considered:** theme in Context with cart/products in Zustand, both domains in Zustand, or both domains in Context; criteria were change frequency, selective subscription, app-wide theme propagation, cart persistence, and unnecessary re-renders. Reading: `docs/context-api.md` and `docs/state-management.md`.
+- **Decision & justification:** Theme in React Context and cart/products in Zustand — "Тему стоит держать в React Context, поскольку она меняется редко и всё равно затрагивает весь интерфейс, а часто обновляемые товары и корзину - в Zustand, так как его селективные подписки предотвращают лишние перерисовки несвязанных компонентов и прямо закрывают требования задания по частичным обновлениям и сохранению корзины".
+- **Concepts explained:** Context propagates values to all consumers and is appropriate for infrequent cross-cutting state; Zustand selectors narrow subscriptions for frequently-changing domain state.
+- **TODO:** Decide cart persistence details, routing structure, and Playwright journey organization before implementation.
+
+## 2026-12-05 — Modular project structure
+
+- **Did:** Selected the source-code organization strategy.
+- **Options considered:** feature/domain folders with co-located modules and tests, technical folders grouped by component/hooks/store/type types, or deferring the structure. Criteria were responsibility boundaries, discoverability, reuse, test locality, and avoiding one-file coupling.
+- **Decision & justification:** Feature folders — "Код должен разноситься по ответственностям и нужным папкам: компоненты, stores, contexts, routes и тесты не свариваются в одном файле".
+- **Concepts explained:** Atomic modules will keep each component or hook focused on one responsibility; domain folders will collect the files that belong to one feature.
+- **TODO:** Use domain-focused folders as implementation slices; keep shared primitives and app-wide providers separate.
+
+## 2026-12-05 — Zustand dependency
+
+- **Did:** Added Zustand 5.1.0 to project dependencies and confirmed it is installed.
+- **Options considered:** Install the previously selected Zustand library now, or defer installation; the library choice and separate-store structure were already recorded above.
+- **Decision & justification:** Proceed with the previously selected Zustand setup so the next implementation slice can use its store APIs.
+- **Concepts explained:** Zustand does not require a React Provider; components can subscribe directly to a store hook.
+- **TODO:** Create typed products and cart stores in the next implementation step; decide persistence details for the cart.
+
+## 2026-12-05 — Note
+
+- `CHANGELOG.md` was edited directly by the student (not through the AI-maintained record).
+
+## 2026-12-05 — Product and cart models
+
+- **Did:** Defined the planned model shape and type locations for products and cart items.
+- **Options considered:** Store a full `Product` in each `CartItem` or store `productId` with quantity; place types within each domain or in shared models; keep `Product` minimal or include extra fields. Criteria were update consistency, data duplication, domain coupling, selector ergonomics, and actual UI/API needs. Reading: `docs/state-management.md` (Zustand TypeScript and state updates) and `docs/TASK.md`.
+- **Decision & justification:** Use `{ productId, quantity }`, keep `Product` and `CartItem` types in their respective feature domains, and include only fields the card and cart actually use — "Так корзина хранит только то, что действительно относится к выбору пользователя и localStorage, не дублирует данные товара и не плодит лишних сущностей до появления реальной потребности в интерфейсе".
+- **Concepts explained:** A normalized cart references catalog data by ID, reducing duplicated product data; selectors can combine cart entries with catalog data when calculating display values.
+- **TODO:** Define the concrete TypeScript types and choose the product-data source in a later step.
