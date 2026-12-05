@@ -203,3 +203,19 @@
 - **Decision & justification:** CSS opacity/transform transition with a 250 ms duration. In the student's own words: "пользователь должен иметь возможность щаметить анимацию и обратить внимание на уведомление".
 - **Concepts explained:** A two-state toast lifecycle needs a leaving state before unmounting so the exit transition has time to render.
 - **TODO:** Verify that repeated notifications restart the transition correctly.
+
+## 2026-12-05 - Product image loading indication
+
+- **Did:** Added a loading state and skeleton placeholder for product photos in the product card; refined the visual skeleton to include a shimmer, image placeholder, and “Loading image…” label after user feedback.
+- **Options considered:** A skeleton placeholder in the image area, a spinner overlay, or no indicator; criteria were layout stability, visible feedback during loading, and testability. Reading: existing product-card loading flow and CSS patterns in `src/domains/products/ProductCard.tsx` and `src/App.css`.
+- **Decision & justification:** Skeleton placeholder — "Чтобы показать пользователю момент закрузки фото отдельно от основной информации".
+- **Concepts explained:** Component state tracks whether the `<img>` load event completed; the visual skeleton is hidden and the image becomes visible once loading finishes or fails, while a screen-reader-only progress indicator describes the loading state.
+- **TODO:** None.
+
+## 2026-12-05 — Minimal shop styling
+
+- **Did:** Refined the shared page, header, product-card, cart-row, loading, focus, and mobile styles while preserving the existing components and behavior.
+- **Options considered:** Clean/minimalist, bold modern-store, and dark premium visual directions; criteria were readability, visual restraint, reusable CSS tokens, and mobile adaptation.
+- **Decision & justification:** Clean/minimalist — "Нужен аккуратный и не перегруженный магазин".
+- **Concepts explained:** CSS variables provide consistent light/dark surfaces and accents; transitions, hover/focus states, restrained shadows, and responsive breakpoints improve polish without changing app behavior.
+- **TODO:** Inspect the result in light/dark modes and at desktop/mobile widths, then adjust only any visual regressions found.

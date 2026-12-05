@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Product } from './types';
 import { useCartStore } from '../cart/store';
 import { useNotification } from '../../contexts/notifications/NotificationContext';
@@ -7,6 +8,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const [isImageLoading, setIsImageLoading] = useState(true);
   const { notify } = useNotification();
   const addItem = useCartStore((state) => state.addItem);
   const setQuantity = useCartStore((state) => state.setQuantity);
@@ -16,7 +18,29 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="product-card">
-      <img src={product.image} alt={product.title} />
+      <div
+        className={`product-card-image${isImageLoading ? ' is-loading' : ''}`}
+        aria-busy={isImageLoading}
+      >
+        {isImageLoading && (
+          <>
+            <div className="product-image-skeleton" aria-hidden="true">
+              <span className="product-image-skeleton__icon" />
+              <span>Loading image…</span>
+            </div>
+            <progress
+              className="visually-hidden"
+              aria-label={`Loading image for ${product.title}`}
+            />
+          </>
+        )}
+        <img
+          src={product.image}
+          alt={product.title}
+          onLoad={() => setIsImageLoading(false)}
+          onError={() => setIsImageLoading(false)}
+        />
+      </div>
       <h2>{product.title}</h2>
       <p>${product.price.toFixed(2)}</p>
       {quantity === 0 ? (

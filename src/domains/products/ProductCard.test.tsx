@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useCartStore } from '../cart/store';
 import { ProductCard } from './ProductCard';
@@ -25,6 +25,28 @@ describe('ProductCard', () => {
     expect(screen.getByRole('img', { name: 'Test product' })).toHaveAttribute(
       'src',
       'test-product.png',
+    );
+  });
+
+  it('shows an image loading skeleton until the photo loads', () => {
+    render(<ProductCard product={product} />);
+
+    expect(screen.getByText('Loading image…')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { hidden: true })).toHaveAttribute(
+      'aria-label',
+      'Loading image for Test product',
+    );
+    expect(screen.getByRole('img', { name: 'Test product' }).parentElement).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+
+    fireEvent.load(screen.getByRole('img', { name: 'Test product' }));
+
+    expect(screen.queryByText('Loading image…')).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Test product' }).parentElement).toHaveAttribute(
+      'aria-busy',
+      'false',
     );
   });
 
