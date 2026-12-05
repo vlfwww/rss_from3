@@ -171,3 +171,11 @@
 - **Decision & justification:** Implemented the selected assertion plan without hard-coding color values.
 - **Concepts explained:** Comparing before/after computed styles tests visible theme effects without coupling the test to specific shades; comparing styles after reload checks persistence.
 - **TODO:** Full validation completed: `pnpm e2e` (5 passed), `pnpm lint`, and `pnpm format`.
+
+## 2026-12-05 — User-friendly product loading error
+
+- **Did:** Replaced raw fetch error details with a neutral user-facing message and added coverage for HTTP and network failures.
+- **Options considered:** Mention a possible internet connection problem or use a neutral failure message; criteria were whether the cause can be determined reliably and consistency with the English UI. Reading: `docs/TASK.md` and the current fetch/error flow in `src/domains/products/store.ts` and `src/domains/products/ProductList.tsx`.
+- **Decision & justification:** Use a neutral English message — "Используем нейтральную фразу чтобы применять при разных ошибках".
+- **Concepts explained:** Technical exceptions can expose implementation details and may not identify the real cause of a failed request.
+- **TODO:** Focused tests (5 passed), `pnpm lint`, and `pnpm format` all pass.

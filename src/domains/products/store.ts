@@ -30,11 +30,11 @@ export const useProductsStore = create<ProductsState>((set) => ({
 
       const items: Product[] = await response.json();
       set({ items, status: 'success', error: null });
-    } catch (error) {
+    } catch {
       set({
         items: [],
         status: 'error',
-        error: error instanceof Error ? error.message : 'Failed to load products',
+        error: 'Unable to load products. Please try again.',
       });
     }
   },

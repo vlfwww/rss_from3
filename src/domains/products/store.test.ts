@@ -37,7 +37,7 @@ describe('useProductsStore', () => {
 
     expect(useProductsStore.getState()).toMatchObject({
       status: 'error',
-      error: 'Failed to load products: 500',
+      error: 'Unable to load products. Please try again.',
       items: [],
     });
   });

@@ -43,15 +43,15 @@ describe('App', () => {
   it('renders an error and retry action when loading fails', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 503,
-      }),
+      vi.fn().mockRejectedValue(new TypeError('NetworkError when attempting to fetch resource.')),
     );
 
     render(<App />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load products: 503');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to load products. Please try again.',
+    );
+    expect(screen.getByRole('alert')).not.toHaveTextContent('NetworkError');
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 
