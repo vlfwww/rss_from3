@@ -50,4 +50,28 @@
 - **Options considered:** Store a full `Product` in each `CartItem` or store `productId` with quantity; place types within each domain or in shared models; keep `Product` minimal or include extra fields. Criteria were update consistency, data duplication, domain coupling, selector ergonomics, and actual UI/API needs. Reading: `docs/state-management.md` (Zustand TypeScript and state updates) and `docs/TASK.md`.
 - **Decision & justification:** Use `{ productId, quantity }`, keep `Product` and `CartItem` types in their respective feature domains, and include only fields the card and cart actually use — "Так корзина хранит только то, что действительно относится к выбору пользователя и localStorage, не дублирует данные товара и не плодит лишних сущностей до появления реальной потребности в интерфейсе".
 - **Concepts explained:** A normalized cart references catalog data by ID, reducing duplicated product data; selectors can combine cart entries with catalog data when calculating display values.
-- **TODO:** Define the concrete TypeScript types and choose the product-data source in a later step.
+- **TODO:** Choose the product-data source in a later step.
+
+## 2026-12-05 — Product type shape
+
+- **Did:** Created the minimal `Product` and `CartItem` types in their respective domain folders.
+- **Options considered:** Minimal card fields (`id`, `title`, `price`, `image`), the fuller FakeStore shape (`description`, `category`, `rating` too), or defer fields until choosing a data source. Criteria were current UI needs and fit with future data. Reading: `docs/TASK.md` and `docs/state-management.md` (Zustand TypeScript).
+- **Decision & justification:** Use the minimal fields — "потому что он сразу покрывает потребности карточки и корзины без лишних полей, а при подключении конкретного источника данных тип всегда можно аккуратно расширить под реальные нужды интерфейса".
+- **Concepts explained:** Keep the domain model focused on fields currently consumed; add fields when the interface needs them.
+- **TODO:** Choose the product-data source in a later step.
+
+## 2026-12-05 — Product data source and loading UI
+
+- **Did:** Selected the product-loading source and loading presentation for the first implementation slice.
+- **Options considered:** FakeStore API versus local `products.json`; for loading UI, skeletons, a text state, or deferring it. Criteria were real asynchronous behavior, predictable tests, data availability, and useful feedback while requests are pending. Reading: `docs/TASK.md` and `docs/state-management.md` (Zustand async updates).
+- **Decision & justification:** FakeStore API with skeleton placeholders — "Реальный API лучше проверяет асинхронный store и обработку состояний загрузки, а skeletons дают странице ясную обратную связь и не заставляют пользователя читать повторяющийся текст".
+- **Concepts explained:** The products store owns `items`, `status`, and `error`; a fetch action updates loading/success/error states while the UI subscribes selectively to only the state it renders.
+- **TODO:** Implement the typed products store, fetch flow, skeleton/list UI, and focused store/component tests.
+
+## 2026-12-05 — Cart store behavior and persistence
+
+- **Did:** Implemented the persisted cart store, quantity actions, derived count/total selectors, and focused store tests.
+- **Options considered:** Zustand `persist` middleware or custom `localStorage` serialization/hydration; for quantity changes, remove at zero or reject values below one, and increment or leave unchanged when adding an existing item. Criteria were code size, synchronization/hydration control, predictable UI behavior, and keeping valid cart state. Reading: `docs/state-management.md` → Zustand guides and the official Persist middleware documentation.
+- **Decision & justification:** Use Zustand `persist`; adding an existing product increments quantity, setting quantity to zero removes it, and negative quantities are ignored — "Сохранение (`persist` middleware): меньше шаблонного кода и готовая синхронизация/гидратация `localStorage` без ручных обработчиков. Количество (добавление увеличивает; 0 удаляет; отрицательное запрещено): интуитивная работа кнопок «Добавить» и «−» в UI и защита состояния от некорректных значений."
+- **Concepts explained:** Persist middleware hydrates the store from browser storage; cart totals are derived from normalized cart entries and catalog data. The student explained that a missing product price makes the total unavailable (`null`) rather than safely returning a number.
+- **TODO:** Connect cart actions and summary selectors to the UI in a later implementation slice.

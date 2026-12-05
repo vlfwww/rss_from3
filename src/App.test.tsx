@@ -1,11 +1,43 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { App } from './App';
+import { useProductsStore } from './domains/products/store';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see docs/TASK.md, Feature 8).
 describe('App', () => {
-  it('renders the starting heading', () => {
+  afterEach(() => {
+    cleanup();
+    useProductsStore.getState().reset();
+    vi.unstubAllGlobals();
+  });
+
+  it('renders the product list after a successful load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => [{ id: 1, title: 'Test product', price: 25, image: 'test.png' }],
+      }),
+    );
+
     render(<App />);
-    expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
+
+    expect(screen.getByRole('heading', { name: 'Mini-shop' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Test product' })).toBeInTheDocument();
+    });
+  });
+
+  it('renders an error and retry action when loading fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 503,
+      }),
+    );
+
+    render(<App />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load products: 503');
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 });
