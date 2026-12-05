@@ -339,3 +339,11 @@
 - **Decision & justification:** Per-command approval — "netlify-cli и его транзитивные зависимости (unix-dgram, esbuild из CLI) нужны исключительно в момент разового запуска pnpm dlx на шаге деплоя и не являются постоянными зависимостями самого проекта; закреплять их в pnpm-workspace.yaml на уровне всего репозитория избыточно и расширяет права на выполнение postinstall-скриптов для всех установок проекта".
 - **Concepts explained:** `pnpm dlx` installs packages in a temporary environment; `--allow-build` grants build-script permission for that invocation.
 - **TODO:** Confirm the deploy job succeeds in GitHub Actions.
+
+## 2026-12-05 — Selecting the Netlify CLI executable
+
+- **Did:** Named `netlify-cli` explicitly as the package and `netlify` as its executable in the deploy command.
+- **Options considered:** Use the `netlify` or `ntl` binary exposed by the package; criteria were which executable matches the existing deploy invocation. Reading: `pnpm help dlx` and the `ERR_PNPM_DLX_MULTIPLE_BINS` error guidance.
+- **Decision & justification:** Use `netlify`, as the deployment command already invokes `netlify deploy`.
+- **Concepts explained:** When a `dlx` package exposes multiple binaries, pnpm needs both the package (`--package`) and an explicit executable name.
+- **TODO:** Confirm the deploy job succeeds in GitHub Actions.
