@@ -58,3 +58,24 @@
 - **Options considered:** Suppress max-lines warnings or split the long functions; chose extraction/splitting to preserve lint checks and improve readability.
 - **Decision & justification:** Split functions instead of suppressing the warnings so test responsibilities remain easy to follow.
 - **TODO:** None.
+
+## 2026-12-06 — GitHub-inspired visual styling
+
+- **Did:** Refreshed the visual system with a GitHub-inspired light palette, clearer cards and typography, interactive states, responsive layout, and reduced-motion support.
+- **Options considered:** GitHub-inspired light, dark developer dashboard, or a softer gradient style; criteria included repository-tool familiarity, contrast, readability, and mobile usability.
+- **Decision & justification:** Светлый GitHub-inspired стиль — привычная эстетика и контраст с синими акцентами помогают быстро распознавать инструмент и сохраняют читаемость на телефоне.
+- **TODO:** None.
+
+## 2026-12-06 — Detail page button spacing
+
+- **Did:** Added horizontal spacing between adjacent top-level buttons on the detail page.
+- **Options considered:** Add a wrapper and gap or use a scoped adjacent-button margin; chose the scoped CSS adjustment to avoid unnecessary markup changes.
+- **Decision & justification:** Keeps the Back and Refresh controls visually distinct without changing their behavior.
+- **TODO:** None.
+
+## 2026-12-06 — Pagination styling
+
+- **Did:** Restyled pagination as a compact bordered control with distinct hover/disabled states and a clearer current-page label.
+- **Options considered:** Keep the plain inline controls or group them into a compact navigation panel; selected the panel to match the existing GitHub-inspired card styling.
+- **Decision & justification:** Improves visual hierarchy while retaining the existing page navigation behavior.
+- **TODO:** None.
