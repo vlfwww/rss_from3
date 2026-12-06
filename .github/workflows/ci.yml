@@ -43,3 +43,22 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  deploy-preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/queries-solution'
+    needs: [check, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Deploy draft preview to Netlify
+        run: pnpm exec netlify deploy --dir=dist --no-build
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID_QUERIES_SOLUTION }}
