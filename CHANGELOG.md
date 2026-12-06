@@ -51,3 +51,10 @@
 - **Decision & justification:** Preserve atomic separation so one file owns one primary React component or store responsibility and imports remain easy to trace.
 - **Concepts explained:** Page/component boundaries, store factory isolation, and testable module imports.
 - **TODO:** Keep future features in dedicated files rather than expanding existing modules.
+
+## 2026-12-06 — Oxlint warning cleanup
+
+- **Did:** Extracted Playwright response fixtures and route setup into a helper, and removed the oversized test-suite callback by keeping unit tests as independent cases.
+- **Options considered:** Suppress max-lines warnings or split the long functions; chose extraction/splitting to preserve lint checks and improve readability.
+- **Decision & justification:** Split functions instead of suppressing the warnings so test responsibilities remain easy to follow.
+- **TODO:** None.
