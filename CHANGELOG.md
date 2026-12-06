@@ -79,3 +79,76 @@
 - **Options considered:** Keep the plain inline controls or group them into a compact navigation panel; selected the panel to match the existing GitHub-inspired card styling.
 - **Decision & justification:** Improves visual hierarchy while retaining the existing page navigation behavior.
 - **TODO:** None.
+
+## 2026-12-06 — Netlify preview deployment
+
+- **Did:** Recorded the deployment approach before configuration.
+- **Options considered:** Have GitHub Actions deploy to Netlify via CLI, or let Netlify Git integration build/deploy; publish production on a chosen branch, previews for a working branch/PR, or both. Criteria included which system owns build/deploy, secret handling, required checks, and avoiding replacement of another task's deployment. Read the existing `.github/workflows/ci.yml` and Netlify docs on GitHub Actions deployments and deploy previews.
+- **Decision & justification:** GitHub Actions will publish a draft preview from `queries-solution` (not a PR-linked deploy). The student chose this because another assignment's version is already deployed, and an isolated preview after CI checks with `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` stored as GitHub Secrets avoids overwriting it.
+- **Concepts explained:** CI validation can precede a separate deployment job; Netlify deploy previews can be isolated from production.
+- **TODO:** Create the isolated Netlify project, set the deployment secrets, and verify the draft preview on a push.
+
+## 2026-12-06 — Preview deployment trigger
+
+- **Did:** Chose the event that will start the Netlify preview deployment.
+- **Options considered:** Deploy a draft preview on pushes to `queries-solution`, deploy only on pull requests using Netlify PR context/integration, or do both. Criteria included repository-secret availability, whether a Netlify Git integration is needed, and whether the deploy updates production. Read the Netlify CLI deploy command and existing CI workflow.
+- **Decision & justification:** Deploy on pushes to `queries-solution`; this branch workflow can access repository secrets, avoids requiring Netlify Git integration, and creates a draft preview without replacing production or another assignment's deployed branch.
+- **Concepts explained:** A CLI draft deploy is distinct from a PR-linked Netlify Deploy Preview; GitHub withholds repository secrets from fork PR workflows.
+- **TODO:** Create the isolated Netlify project, set the deployment secrets, and verify the draft preview on a push.
+
+## 2026-12-06 — Pinning Netlify CLI for CI
+
+- **Did:** Chose how the deployment workflow will install Netlify CLI.
+- **Options considered:** Pin `netlify-cli` as a devDependency and lock it in `pnpm-lock.yaml`, or run it ephemerally with `pnpm dlx`; criteria included CI reproducibility and dependency changes. Read Netlify's CLI guidance for CI environments.
+- **Decision & justification:** Add the CLI as a devDependency and lock its version so CI runs repeatably without surprise upgrades, with changes limited to the package manifest and lockfile.
+- **Concepts explained:** A package lockfile fixes the resolved CLI dependency tree used by CI.
+- **TODO:** Create the isolated Netlify project, set the deployment secrets, and verify the draft preview on a push.
+
+## 2026-12-06 — Approving required install scripts
+
+- **Did:** Selected which blocked dependency install scripts may run.
+- **Options considered:** Allow scripts for `esbuild`, `netlify-cli`, and/or `unix-dgram`; criteria included what each script does, whether the package is needed for Vite build/deployment, and whether it is optional or native. Inspected package metadata and scripts without executing them.
+- **Decision & justification:** Allow only `esbuild` because it prepares the platform binary required by Vite/build and CI; leave `netlify-cli` shell completion and the optional `unix-dgram` native addon blocked because neither is needed for build/deploy.
+- **Concepts explained:** pnpm's `allowBuilds` controls lifecycle scripts package by package; approving a dependency script is separate from adding the dependency.
+- **TODO:** Re-run build and CLI verification from the writable project terminal; confirm the token can access the new site and verify deploy.
+
+## 2026-12-06 — Reconciling esbuild approval
+
+- **Did:** Reconfirmed the install-script policy after the successful local build.
+- **Options considered:** Keep the current `esbuild: false` setting or change it to `true` to match the earlier approval; criteria included the chosen trust policy and whether the successful build proved the script was allowed.
+- **Decision & justification:** Set `esbuild` to allowed; the student said “нужно следовать выбору”.
+- **Concepts explained:** A successful build can use an already-installed binary even when pnpm currently blocks the package's install script.
+- **TODO:** Re-run `pnpm rebuild esbuild` and `pnpm build` from the writable project terminal; confirm the token can access the new site and verify deploy.
+- **Validation note:** The approved esbuild postinstall completed in this session, but pnpm could not update `node_modules/.modules.yaml` because this session lacks write permission. The student had already reported a successful build before this config reconciliation.
+
+## 2026-12-06 — CI-gated Netlify deploy job
+
+- **Did:** Chose how the Netlify draft deploy will depend on the existing CI jobs.
+- **Options considered:** A separate job rebuilding after checks, a separate job downloading a `dist` artifact, or deploying inside `check`; criteria included waiting for all tests, repeated builds, and artifact complexity. Read the current CI workflow and GitHub Actions `needs`/artifact documentation.
+- **Decision & justification:** Use a separate job with `needs: [check, e2e]`, install dependencies and rebuild `dist` before deploying, avoiding an artifact flow while ensuring both CI jobs pass.
+- **Concepts explained:** `needs` establishes job ordering and prevents deployment after a failed dependency job.
+- **TODO:** Create the isolated Netlify project, add the secrets, and verify the workflow on a push.
+
+## 2026-12-06 — Netlify SPA route fallback
+
+- **Did:** Chose where to configure the rewrite needed for direct navigation to repository details.
+- **Options considered:** Put the rewrite in root `netlify.toml` or in `public/_redirects`; criteria included keeping host configuration together and ensuring the rule reaches Netlify's published files. Read Netlify's redirects and rewrites documentation.
+- **Decision & justification:** Use `netlify.toml` because it keeps hosting rules at the repository root and Netlify reads it directly; the `200` rewrite serves `index.html` while React Router resolves `/repos/...`.
+- **Concepts explained:** A SPA rewrite returns the app entry point without changing the requested URL.
+- **TODO:** Create the isolated Netlify project, add the secrets, and verify a detail URL on the preview.
+
+## 2026-12-06 — Isolating the Netlify site
+
+- **Did:** Chose whether this branch should deploy to the existing Netlify project or a separate one.
+- **Options considered:** Reuse the current Site ID for draft deployments in the existing project, or create a separate Netlify project with its own Site ID; criteria included production/branch stability, deployment history, site settings, and GitHub secret scope. Read the Netlify CLI deploy and GitHub Actions secrets documentation.
+- **Decision & justification:** Create a separate Netlify project because the other assignment must remain stable; separate project settings and deploy history keep the assignments isolated.
+- **Concepts explained:** Site IDs identify Netlify projects rather than branches; draft deploys do not publish to production, while repository secrets are shared across branches.
+- **TODO:** Add the new Site ID secret and verify deployment after pushing to the configured branch.
+
+## 2026-12-06 — Scoping the new Site ID secret
+
+- **Did:** Chose how to store the separate Netlify project's Site ID in GitHub.
+- **Options considered:** A uniquely named repository secret or an environment-level secret in `queries-preview`; criteria included setup effort, secret isolation, and environment deployment controls. Read GitHub's environments and secrets documentation.
+- **Decision & justification:** Use the repository secret `NETLIFY_SITE_ID_QUERIES_SOLUTION` so the existing `NETLIFY_SITE_ID` is unchanged; the student chose this because it needs no environment setup and the branch-only trigger provides sufficient deployment control.
+- **Concepts explained:** The workflow can map a uniquely named GitHub secret into Netlify CLI's expected `NETLIFY_SITE_ID` environment variable.
+- **TODO:** Create the new Netlify project, add `NETLIFY_SITE_ID_QUERIES_SOLUTION`, confirm the token can access it, and verify deployment.
